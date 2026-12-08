@@ -6,6 +6,10 @@
 
 using namespace KamataEngine;
 
+Fade::~Fade()
+{
+	delete sprite_;
+}
 
 void Fade::Initialize()
 {
@@ -32,7 +36,7 @@ void Fade::Update()
 		{
 			counter_ = duration_;
 		}
-		// 0.0fから1.0fの間で、経過時間がフェード継続時間に近づくほどアルファ値を大きくする
+		// 黒のアルファ値を1から0へ下げ、背後のシーンを徐々に見せる。
 		sprite_->SetColor(Vector4(0.0f, 0.0f, 0.0f, 1.0f - std::clamp(counter_ / duration_, 0.0f, 1.0f)));
 		break;
 	case Status::FadeOut:

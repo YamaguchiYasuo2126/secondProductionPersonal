@@ -1,74 +1,53 @@
 #pragma once
+
 #include "BaseEffect.h"
 #include "KamataEngine.h"
+
 #include <array>
 
-/// <summary>
-/// ヒット演出用エフェクト
-/// </summary>
-class HitEffect : public BaseEffect 
-{
+// 矢の命中位置に一度だけ発生する短い演出。モデルとカメラは GameScene から借りる。
+class HitEffect final : public BaseEffect {
 public:
+	enum class Type { Enemy, Wall };
+
+	HitEffect(KamataEngine::Model* sphereModel, KamataEngine::Model* boxModel,
+		KamataEngine::Camera* camera, uint32_t whiteTexture, Type type,
+		const KamataEngine::Vector3& position, const KamataEngine::Vector3& direction, float intensity = 1.0f);
+	// 発生位置を初期化する。direction_ は正規化された矢の進行方向。
 	void Initialize(const KamataEngine::Vector3& position) override;
-
 	void Update() override;
-
+	// GameScene の Model::PreDraw/PostDraw の間で呼ぶ。
 	void Draw() override;
-
-	// モデルのsetter
-	static void SetModel(KamataEngine::Model* model) { model_ = model; }
-	// カメラのsetter
-	static void SetCamera(KamataEngine::Camera* camera) { camera_ = camera; }
-
-	static HitEffect* Create(const KamataEngine::Vector3& position);
-
-	// エフェクトが終了したかどうかのゲッター
-	// フェーズがkDeadかどうかを直接返す
-	bool IsDead() const override { return phase_ == Phase::kDead; }
+	bool IsDead() const override { return elapsed_ >= duration_; }
 
 private:
-	// コンストラクタをprivateにする
-	HitEffect() {}
-	
-	// フェーズ
-	enum class Phase
-	{
-		kSpread, // 拡大
-		kFade,   // フェードアウト
-		kDead,   // 消滅
+	static constexpr size_t kMaxParticles = 6;
+	static constexpr float kEnemyDuration = 0.24f;
+	static constexpr float kWallDuration = 0.18f;
+	static constexpr float kFlashDuration = 0.08f;
+	static constexpr float kGravity = 9.0f; // 破片にかける下向き加速度（ワールド単位/秒²）。
+	struct Particle {
+		KamataEngine::WorldTransform transform;
+		KamataEngine::ObjectColor color;
+		KamataEngine::Vector3 velocity{}; // 発生時の速度（ワールド単位/秒）。
+		float size = 0.0f; // 初期の拡大率。寿命に合わせて縮小する。
 	};
 
-	// 現在のフェーズ
-	Phase phase_ = Phase::kSpread;
+	// 共有モデルには SetAlpha を使わず、粒ごとの ObjectColor で透明度を変える。
+	KamataEngine::Model* sphereModel_ = nullptr;
+	KamataEngine::Model* boxModel_ = nullptr;
+	KamataEngine::Camera* camera_ = nullptr;
+	uint32_t whiteTexture_ = 0;
+	Type type_;
+	KamataEngine::Vector3 direction_{};
+	KamataEngine::Vector3 origin_{};
+	std::array<Particle, kMaxParticles> particles_;
+	size_t particleCount_ = 0;
+	KamataEngine::WorldTransform flashTransform_;
+	KamataEngine::ObjectColor flashColor_;
+	float elapsed_ = 0.0f; // 発生からの経過秒数。
+	float duration_ = 0.0f;
+	float intensity_ = 1.0f; // フィニッシュ命中時は粒・閃光の大きさを増やす。
 
-	// 経過時間カウンター
-	float counter_ = 0.0f;
-
-	// 拡大にかける時間（秒）
-	static inline const float kSpreadDuration = 0.2f;
-	// フェードアウトにかける時間（秒）
-	static inline const float kFadeDuration = 0.3f;
-
-	// モデル (借りてくる用)
-	static KamataEngine::Model* model_;
-	// カメラ (借りてくる用)
-	static KamataEngine::Camera* camera_;
-
-	// 円のワールドトランスフォーム
-	KamataEngine::WorldTransform circleWorldTransform_;
-
-	// 楕円の個数
-	static inline const int kNumEllipse = 2;
-
-	// 楕円の幅
-	static inline const float kEllipseWidth = 0.1f;
-
-	// 楕円の長さ
-	static inline const float kEllipseLength = 1.5f;
-
-	// 楕円のワールドトランスフォーム
-	std::array<KamataEngine::WorldTransform, kNumEllipse> ellipseWorldTransforms_;
-
-	// アルファ値
-	float alpha_ = 1.0f;
+	static void UpdateMatrix(KamataEngine::WorldTransform& transform);
 };

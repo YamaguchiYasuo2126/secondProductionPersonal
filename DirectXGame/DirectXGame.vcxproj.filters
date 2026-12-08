@@ -5,6 +5,9 @@
       <UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</UniqueIdentifier>
       <Extensions>cpp;c;cc;cxx;c++;cppm;ixx;def;odl;idl;hpj;bat;asm;asmx</Extensions>
     </Filter>
+    <Filter Include="旧ステージ専用（移植待ち）">
+      <UniqueIdentifier>{B0458705-48B0-425A-BB91-DB8AF3FE2573}</UniqueIdentifier>
+    </Filter>
     <Filter Include="ヘッダー ファイル">
       <UniqueIdentifier>{93995380-89BD-4b04-88EB-625FBE52EBFB}</UniqueIdentifier>
       <Extensions>h;hh;hpp;hxx;h++;hm;inl;inc;ipp;xsd</Extensions>
@@ -18,6 +21,105 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="Arrow.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="Bow.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="Axe.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="AxeShockwave.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="WeaponController.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="GamePadInput.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="WeaponRingMenu.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="BowShotEffect.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="BaseEffect.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="BaseEnemy.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="BaseGimmick.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="CameraController.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="CheckpointGate.cpp">
+      <Filter>旧ステージ専用（移植待ち）</Filter>
+    </ClCompile>
+    <ClCompile Include="CheckpointTrigger.cpp">
+      <Filter>旧ステージ専用（移植待ち）</Filter>
+    </ClCompile>
+    <ClCompile Include="ClearScene.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="DeathParticles.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="EasingUtility.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="Fade.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="FlyingEnemy.cpp">
+      <Filter>旧ステージ専用（移植待ち）</Filter>
+    </ClCompile>
+    <ClCompile Include="GuardEffect.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="HitEffect.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="MapChipField.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="RushAimScreenEffect.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="ShieldEnemy.cpp">
+      <Filter>旧ステージ専用（移植待ち）</Filter>
+    </ClCompile>
+    <ClCompile Include="Skydome.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="SoundManager.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="StageGimmick.cpp">
+      <Filter>旧ステージ専用（移植待ち）</Filter>
+    </ClCompile>
+    <ClCompile Include="StageManager.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="TiledRoom.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="TitleScene.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="TriangleTraceGimmick.cpp">
+      <Filter>旧ステージ専用（移植待ち）</Filter>
+    </ClCompile>
+    <ClCompile Include="WalkEnemy.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="WorldMatrix.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
     <ClCompile Include="main.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
@@ -31,6 +133,9 @@
       <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="MyMathUtility.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="AxeSlash.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
   </ItemGroup>
@@ -73,6 +178,9 @@
     <None Include="Resources\maps\topdown_room.txt">
       <Filter>リソース ファイル</Filter>
     </None>
+    <None Include="Resources\combat-settings.json">
+      <Filter>リソース ファイル</Filter>
+    </None>
     <None Include="Resources\maps\rooms\topdown_room.tmj">
       <Filter>リソース ファイル</Filter>
     </None>
@@ -80,6 +188,24 @@
       <Filter>リソース ファイル</Filter>
     </None>
     <None Include="Resources\maps\tilesets\topdown-tiles.png">
+      <Filter>リソース ファイル</Filter>
+    </None>
+    <None Include="Resources\maps\tilesets\topdown-enemies.tsj">
+      <Filter>リソース ファイル</Filter>
+    </None>
+    <None Include="Resources\maps\tilesets\walk-enemy.png">
+      <Filter>リソース ファイル</Filter>
+    </None>
+    <None Include="Resources\SE\bowQuick.wav">
+      <Filter>リソース ファイル</Filter>
+    </None>
+    <None Include="Resources\SE\bowTwist.wav">
+      <Filter>リソース ファイル</Filter>
+    </None>
+    <None Include="Resources\SE\bowFinisher.wav">
+      <Filter>リソース ファイル</Filter>
+    </None>
+    <None Include="Resources\SE\bowCharged.wav">
       <Filter>リソース ファイル</Filter>
     </None>
     <None Include="Resources\shaders\RushAimScreen.hlsl">
@@ -99,10 +225,136 @@
     </None>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Arrow.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Bow.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Axe.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="AxeShockwave.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="AxeShockwaveState.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="WeaponController.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="WeaponRingMenu.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="WeaponRingInput.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="MeleeCollision.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="BowShotEffect.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Health.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="AABB.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="BaseEffect.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="BaseEnemy.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="BaseGimmick.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="CameraController.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="CheckpointGate.h">
+      <Filter>旧ステージ専用（移植待ち）</Filter>
+    </ClInclude>
+    <ClInclude Include="CheckpointTrigger.h">
+      <Filter>旧ステージ専用（移植待ち）</Filter>
+    </ClInclude>
+    <ClInclude Include="ClearScene.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="DeathParticles.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="EasingUtility.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Fade.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="FlyingEnemy.h">
+      <Filter>旧ステージ専用（移植待ち）</Filter>
+    </ClInclude>
+    <ClInclude Include="GamePadInput.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="GuardEffect.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="HitEffect.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="MapChipField.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="OBB.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="RushAimScreenEffect.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="ShieldEnemy.h">
+      <Filter>旧ステージ専用（移植待ち）</Filter>
+    </ClInclude>
+    <ClInclude Include="Skydome.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="SoundManager.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="StageGimmick.h">
+      <Filter>旧ステージ専用（移植待ち）</Filter>
+    </ClInclude>
+    <ClInclude Include="StageManager.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="SwitchLinkState.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="TiledRoom.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="TitleScene.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="TriangleTraceGimmick.h">
+      <Filter>旧ステージ専用（移植待ち）</Filter>
+    </ClInclude>
+    <ClInclude Include="WalkEnemy.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="WorldMatrix.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="WorldProgress.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
     <ClInclude Include="GameScene.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Player.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="ProjectileCollision.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="ThirdParty\nlohmann\json.hpp">
@@ -117,5 +369,131 @@
     <ClInclude Include="GameTime.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\UI\weapon-ring-labels.png">
+      <Filter>リソース ファイル</Filter>
+    </None>
+    <None Include="Tools\GenerateWeaponRingLabels.ps1">
+      <Filter>リソース ファイル</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="EnemyManager.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClInclude Include="EnemyManager.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClCompile Include="PhaseController.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClInclude Include="PhaseController.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <None Include="Resources\UI\phase-hud.png" />
+    <None Include="Tools\GeneratePhaseHud.ps1" />
+    <None Include="Tests\PhaseControllerTests.cpp" />
+    <None Include="Tests\run_phase_tests.bat" />
+    <None Include="Tests\PhaseFlowSmoke.cpp" />
+    <None Include="Tests\run_phase_flow_smoke.bat" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="BossEnemy.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClInclude Include="BossEnemy.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClCompile Include="RunProgress.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClInclude Include="RunProgress.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClCompile Include="UpgradeMenu.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClInclude Include="UpgradeMenu.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="BossBehavior.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="WeaponModifiers.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="PlayerVitality.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="UpgradeMenuInput.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <None Include="Resources\UI\upgrade-menu.png" />
+    <None Include="Tools\GenerateUpgradeMenu.ps1" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Tests\BossProgressionTests.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\bow\bow.obj" />
+    <None Include="Resources\bow\bow.mtl" />
+    <None Include="Resources\bow\bow.png" />
+    <None Include="Resources\arrow\arrow.obj" />
+    <None Include="Resources\arrow\arrow.mtl" />
+    <None Include="Resources\arrow\arrow.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="WalkEnemyAttack.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <None Include="Tests\WalkEnemyAttackTests.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="RangedEnemy.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClInclude Include="RangedEnemy.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClCompile Include="EnemyProjectile.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClInclude Include="EnemyProjectile.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="RangedEnemyAttack.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="EnemyShot.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <None Include="Tests\RangedEnemyAttackTests.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="CircleArea.cpp" />
+    <ClCompile Include="CircleGeometry.cpp" />
+    <ClInclude Include="CircleAssets.h" />
+    <ClInclude Include="CircleArea.h" />
+    <ClInclude Include="CircleGeometry.h" />
+    <None Include="Tests\CircleGeometryTests.cpp" />
+    <None Include="Tests\run_circle_tests.bat" />
+    <None Include="Resources\circle\circle.obj" />
+    <None Include="Resources\circle\circle.mtl" />
+    <None Include="Resources\circle\circle.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="AxeSlash.h" />
+    <ClInclude Include="DodgeInsight.h" />
+    <None Include="Tests\UpgradeCombatSmoke.cpp" />
+    <None Include="Tests\run_upgrade_combat_smoke.bat" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Tests\UpgradeBehaviorTests.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\axe\axe.obj" />
+    <None Include="Resources\axe\axe.mtl" />
+    <None Include="Resources\axe\axe.png" />
   </ItemGroup>
 </Project>

@@ -84,7 +84,6 @@
     <ClCompile Include="StageManager.cpp" />
     <ClCompile Include="TiledRoom.cpp" />
     <ClCompile Include="TitleScene.cpp" />
-    <ClCompile Include="TopDownScene.cpp" />
     <ClCompile Include="TriangleTraceGimmick.cpp" />
     <ClCompile Include="WalkEnemy.cpp" />
     <ClCompile Include="WorldMatrix.cpp" />
@@ -120,7 +119,6 @@
     <ClInclude Include="SwitchLinkState.h" />
     <ClInclude Include="TiledRoom.h" />
     <ClInclude Include="TitleScene.h" />
-    <ClInclude Include="TopDownScene.h" />
     <ClInclude Include="TriangleTraceGimmick.h" />
     <ClInclude Include="WalkEnemy.h" />
     <ClInclude Include="WorldMatrix.h" />

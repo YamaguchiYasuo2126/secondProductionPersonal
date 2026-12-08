@@ -1,142 +1,40 @@
 #pragma once
 
-#include "KamataEngine.h"
-#include <algorithm>
-#include <cmath>
-#include <cstdint>
+#include <Windows.h>
+#include <Xinput.h>
+#include <math/Vector2.h>
 
-// Xbox コントローラーの入力を、キーボード入力と併用しやすい形にまとめる。
-namespace GamePadInput
-{
-inline bool GetStates(XINPUT_STATE& current, XINPUT_STATE& previous)
-{
-	KamataEngine::Input* input = KamataEngine::Input::GetInstance();
-	return input->GetJoystickState(0, current) && input->GetJoystickStatePrevious(0, previous);
-}
+// 今回の見下ろしゲーム用のXInput入力。mainで毎フレーム1回読み、各クラスは同じ結果を参照する。
+class GamePadInput {
+public:
+	struct Frame {
+		KamataEngine::Vector2 movement{}; // 左スティック。円形の遊びを除いた強さ0～1、上が+Z。
+		KamataEngine::Vector2 ringDirection{}; // 右スティック。遊びの外側は単位方向、上が+Y。
+		bool connected = false;
+		bool disconnected = false; // 切断フレームだけtrue。溜めを誤発射せず中断するために使う。
+		bool attackPressed = false;
+		bool attackHeld = false;
+		bool dodgePressed = false;
+		bool ringPressed = false;
+		bool ringHeld = false;
+		bool cancelPressed = false;
+		bool confirmPressed = false;
+		bool confirmHeld = false; // 報酬画面を開いた瞬間のA押しっぱなしを除外する。
+	};
+	struct AttackButton { bool pressed = false; bool held = false; };
 
-inline bool IsButtonPushed(WORD button)
-{
-	XINPUT_STATE current{};
-	XINPUT_STATE previous{};
-	return GetStates(current, previous) && (current.Gamepad.wButtons & button) != 0;
-}
+	static void Reset();
+	static void Update(bool controlsEnabled = true); // 非アクティブ中も接続履歴だけ更新し、操作を渡さない。
+	static const Frame& GetFrame() { return frame_; }
+	static bool IsConfirmTriggered() { return frame_.confirmPressed; } // タイトル・クリア画面のAボタン。
 
-inline bool IsButtonTriggered(WORD button)
-{
-	XINPUT_STATE current{};
-	XINPUT_STATE previous{};
-	return GetStates(current, previous) &&
-		(current.Gamepad.wButtons & button) != 0 &&
-		(previous.Gamepad.wButtons & button) == 0;
-}
+	// 実機の読み込みと入力変換を分け、押下・長押し・切断を合成した状態でテストする。
+	static Frame DecodeFrame(const XINPUT_STATE& current, bool connected, const XINPUT_STATE& previous, bool previousConnected);
+	// SPACEとXを一つの攻撃ボタンとして扱い、片方を保持中のもう片方の押下では開始し直さない。
+	static AttackButton CombineAttack(bool keyboardPressed, bool keyboardHeld, const Frame& pad, bool previouslyHeld);
 
-inline bool IsLeftPushed()
-{
-	XINPUT_STATE current{};
-	XINPUT_STATE previous{};
-	return GetStates(current, previous) &&
-		((current.Gamepad.wButtons & XINPUT_GAMEPAD_DPAD_LEFT) != 0 ||
-		 current.Gamepad.sThumbLX < -XINPUT_GAMEPAD_LEFT_THUMB_DEADZONE);
-}
-
-inline bool IsRightPushed()
-{
-	XINPUT_STATE current{};
-	XINPUT_STATE previous{};
-	return GetStates(current, previous) &&
-		((current.Gamepad.wButtons & XINPUT_GAMEPAD_DPAD_RIGHT) != 0 ||
-		 current.Gamepad.sThumbLX > XINPUT_GAMEPAD_LEFT_THUMB_DEADZONE);
-}
-
-inline bool IsLeftTriggered()
-{
-	XINPUT_STATE current{};
-	XINPUT_STATE previous{};
-	return GetStates(current, previous) &&
-		(((current.Gamepad.wButtons & XINPUT_GAMEPAD_DPAD_LEFT) != 0 &&
-		  (previous.Gamepad.wButtons & XINPUT_GAMEPAD_DPAD_LEFT) == 0) ||
-		 (current.Gamepad.sThumbLX < -XINPUT_GAMEPAD_LEFT_THUMB_DEADZONE &&
-		  previous.Gamepad.sThumbLX >= -XINPUT_GAMEPAD_LEFT_THUMB_DEADZONE));
-}
-
-inline bool IsRightTriggered()
-{
-	XINPUT_STATE current{};
-	XINPUT_STATE previous{};
-	return GetStates(current, previous) &&
-		(((current.Gamepad.wButtons & XINPUT_GAMEPAD_DPAD_RIGHT) != 0 &&
-		  (previous.Gamepad.wButtons & XINPUT_GAMEPAD_DPAD_RIGHT) == 0) ||
-		 (current.Gamepad.sThumbLX > XINPUT_GAMEPAD_LEFT_THUMB_DEADZONE &&
-		  previous.Gamepad.sThumbLX <= XINPUT_GAMEPAD_LEFT_THUMB_DEADZONE));
-}
-
-inline bool GetLeftStickDirection(KamataEngine::Vector2& direction) {
-	XINPUT_STATE current{};
-	XINPUT_STATE previous{};
-
-	if (!GetStates(current, previous)) {
-		return false;
-	}
-
-	const float x = static_cast<float>(current.Gamepad.sThumbLX);
-	const float y = static_cast<float>(current.Gamepad.sThumbLY);
-	const float deadZone = static_cast<float>(XINPUT_GAMEPAD_LEFT_THUMB_DEADZONE);
-
-	// スティックが中央付近なら、方向は変更しない
-	if (x * x + y * y < deadZone * deadZone) {
-		return false;
-	}
-
-	direction = {x, y};
-	return true;
-}
-
-// 突進方向は方向キーを優先し、左スティックは8方向へ量子化する。
-inline bool GetAimDirection(int32_t& directionX, int32_t& directionY)
-{
-	XINPUT_STATE current{};
-	XINPUT_STATE previous{};
-	if (!GetStates(current, previous))
-	{
-		return false;
-	}
-	const WORD buttons = current.Gamepad.wButtons;
-	const bool left = (buttons & XINPUT_GAMEPAD_DPAD_LEFT) != 0;
-	const bool right = (buttons & XINPUT_GAMEPAD_DPAD_RIGHT) != 0;
-	const bool up = (buttons & XINPUT_GAMEPAD_DPAD_UP) != 0;
-	const bool down = (buttons & XINPUT_GAMEPAD_DPAD_DOWN) != 0;
-	if (left || right || up || down)
-	{
-		directionX = static_cast<int32_t>(right) - static_cast<int32_t>(left);
-		directionY = static_cast<int32_t>(up) - static_cast<int32_t>(down);
-		return directionX != 0 || directionY != 0;
-	}
-
-	const float x = static_cast<float>(current.Gamepad.sThumbLX);
-	const float y = static_cast<float>(current.Gamepad.sThumbLY);
-	const float deadZone = static_cast<float>(XINPUT_GAMEPAD_LEFT_THUMB_DEADZONE);
-	if (x * x + y * y < deadZone * deadZone)
-	{
-		return false;
-	}
-	// 22.5度を境に縦横と斜めを分け、小さな軸ブレで斜めにならないようにする。
-	const float threshold = (std::max)(std::abs(x), std::abs(y)) * 0.41421356f;
-	directionX = std::abs(x) >= threshold ? (x > 0.0f ? 1 : -1) : 0;
-	directionY = std::abs(y) >= threshold ? (y > 0.0f ? 1 : -1) : 0;
-	return true;
-}
-
-// AとRBのどちらでも方向選択突進を開始できる。RBならXジャンプから親指を動かさずつなげられる。
-inline bool IsRushPushed() { return IsButtonPushed(XINPUT_GAMEPAD_A | XINPUT_GAMEPAD_RIGHT_SHOULDER); }
-inline bool IsRushTriggered()
-{
-	XINPUT_STATE current{};
-	XINPUT_STATE previous{};
-	constexpr WORD kRushButtons = XINPUT_GAMEPAD_A | XINPUT_GAMEPAD_RIGHT_SHOULDER;
-	return GetStates(current, previous) &&
-		((current.Gamepad.wButtons & ~previous.Gamepad.wButtons) & kRushButtons) != 0;
-}
-inline bool IsNormalJumpTriggered() { return IsButtonTriggered(XINPUT_GAMEPAD_X); }
-inline bool IsGrabTriggered() { return IsButtonTriggered(XINPUT_GAMEPAD_B); }
-inline bool IsConfirmTriggered() { return IsButtonTriggered(XINPUT_GAMEPAD_A); }
-}
+private:
+	static inline XINPUT_STATE previous_{};
+	static inline bool previousConnected_ = false;
+	static inline Frame frame_{};
+};

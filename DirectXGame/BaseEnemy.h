@@ -1,141 +1,87 @@
 #pragma once
-#include "AABB.h"
+
 #include "KamataEngine.h"
+#include "Health.h"
+#include "EnemyShot.h"
+#include <cstdint>
+#include <optional>
 
+class TopDownMap;
 class Player;
-class GameScene;
-class MapChipField;
 
-/// <summary>
-/// 敵
-/// </summary>
+// XZ 平面上の敵に共通するモデル、向き、マップとの衝突処理。
 class BaseEnemy {
-
 public:
-
-	// 仮想デストラクタ
+	// 派生した敵も BaseEnemy のポインタから安全に破棄できるようにする。
 	virtual ~BaseEnemy() = default;
 
-	/// <summary>
-	/// 初期化
-	/// </summary>
-	virtual void Initialize(KamataEngine::Model* model, KamataEngine::Camera* camera, const KamataEngine::Vector3& position);
-
-	/// <summary>
-	/// 更新
-	/// </summary>
-	virtual void Update();
-
-	/// <summary>
-	/// 描画
-	/// </summary>
-	virtual void Draw();
-	
-	// 衝突応答
-	virtual void OnCollision(Player* player);
-
-	// ワールド座標を取得
-	KamataEngine::Vector3 GetWorldPosition();
-
-	// AABBを取得
-	AABB GetAABB();
-
-	// デスフラグのgetterを追加
+	// 外部所有の描画・マップ情報を借り、位置と初期方向を設定する。
+	void Initialize(KamataEngine::Model* model, KamataEngine::Camera* camera,
+		const TopDownMap* map, const KamataEngine::Vector3& position,
+		const KamataEngine::Vector3& direction, float maxHp = 50.0f);
+	// 各敵の行動を派生クラスで実装する。deltaSeconds の単位は秒。
+	virtual void Update(float deltaSeconds) = 0;
+	// 消滅済みでなければモデルを描画する。
+	virtual void Draw() const;
+	virtual bool IsBoss() const { return false; }
+	// 敵ごとの攻撃判定。WalkEnemyとBossEnemyが共通のPlayer被弾処理へ接続する。
+	virtual bool TryAttackPlayer(Player&) { return false; }
+	virtual std::optional<EnemyShot> ConsumeShot() { return std::nullopt; }
+	float GetHitRadius() const { return hitRadius_; }
+	// 現在の描画姿勢。矢の命中判定にも使用する。
+	const KamataEngine::WorldTransform& GetWorldTransform() const { return worldTransform_; }
+	// フレーム開始時の位置。移動中の敵への連続衝突判定で使用する。
+	const KamataEngine::Vector3& GetPreviousPosition() const { return previousPosition_; }
+	// 矢を受ける円形判定の半径。地形に対する移動用半径とは別に調整する。
+	static constexpr float kHitRadius = 0.55f;
+	// 転倒開始後は追加の矢に当たらない。
+	bool IsHittable() const { return !isDying_ && !isDead_; }
+	// 転倒演出が終わり、EnemyManagerから削除してよいかを返す。
 	bool IsDead() const { return isDead_; }
-
-	// 衝突判定無効フラグのgetter
-	bool IsCollisionDisabled() const { return isCollisionDisabled_; }
-
-	// ゲームシーンをセットするsetterを追加
-	void SetGameScene(GameScene* gameScene) { gameScene_ = gameScene; }
-	void SetMapChipField(MapChipField* mapChipField) { mapChipField_ = mapChipField; }
+	// HPを減らし、ゼロになった時だけ転倒する。無効な被弾は false。
+	bool TakeHit(float damage, const KamataEngine::Vector3& hitDirection = {}, float pushSpeed = 0.0f);
+	float GetHp() const { return health_.Current(); }
+	float GetMaxHp() const { return health_.Maximum(); }
+	float GetLastDamage() const { return lastDamage_; } // 今後のダメージ数表示にも使用できる。
+	uint64_t GetId() const { return id_; }
 
 protected:
-	
-	// 歩行行動初期化
-	virtual void BehaviorWalkInitialize();
-
-	// 歩行行動更新
-	virtual void BehaviorWalkUpdate();
-
-	// デス行動初期化
-	virtual void BehaviorDeathInitialize();
-
-	// デス行動更新
-	virtual void BehaviorDeathUpdate();
-	
-	/// <summary>
-	/// 行列の更新と転送
-	/// </summary>
+	float hitRadius_ = kHitRadius;
+	float collisionRadius_ = 0.4f;
+	// 派生クラスの更新開始時に呼び、移動前の位置を記録する。
+	void BeginFrame();
+	// 転倒中なら姿勢と消滅時間を更新して true を返す。通常行動より先に呼ぶ。
+	bool UpdateDeath(float deltaSeconds);
+	// 現在の方向へ指定距離（ワールド単位）だけ進み、地形に当たる直前で止まる。
+	void MoveForward(float distance);
+	// 姿勢をワールド行列へ反映し、描画用バッファへ転送する。
 	void UpdateMatrix();
-	struct TerrainHit
-	{
-		bool wall = false;
-		bool floor = false;
-		bool ceiling = false;
-	};
-	TerrainHit MoveWithMapCollision(float moveX, float moveY);
-	void MoveGroundEnemy(bool moveHorizontally = true);
-	bool IsSolidPoint(float x, float y) const;
-	bool IsBlockedAt(float x, float y) const;
 
-protected:
-	// 振るまい
-	enum class Behavior {
-		kUnknown, // 変更リクエストがない状態
-		kWalk,    // 歩行中
-		kDeath,   // デス演出中
-		kGuard,   // ガード（のけぞり）状態
-	};
-
-	// 振るまい
-	Behavior behavior_ = Behavior::kWalk;
-
-	Behavior behaviorRequest_ = Behavior::kUnknown;
-
-	// ワールド変換データ(所有)
 	KamataEngine::WorldTransform worldTransform_;
+	// XZ 平面の正規化済み進行方向。追跡時は毎フレーム更新される。
+	KamataEngine::Vector3 direction_{};
 
-	// モデルのポインタ(借りてくる用)
+private:
+	// 壁や床の端に対する移動判定の半径。
+	static constexpr float kCollisionRadius = 0.4f;
+	// 転倒にかける秒数と、被弾から削除までの秒数。
+	static constexpr float kFallDuration = 0.35f;
+	static constexpr float kRemoveAfter = 1.0f;
+
+	// GameScene 所有のデータを借りる。敵の破棄時には解放しない。
 	KamataEngine::Model* model_ = nullptr;
-
-	// カメラのポインタ(借りてくる用)
 	KamataEngine::Camera* camera_ = nullptr;
-
-	// 歩行の速さ
-	static inline const float kWalkSpeed = 0.01f;
-
-	// 速度
-	KamataEngine::Vector3 velocity_ = {};
-	MapChipField* mapChipField_ = nullptr;
-	static inline const float kGravityAcceleration = 0.01f;
-	static inline const float kMaxFallSpeed = 0.2f;
-
-	// 最初の角度[度]
-	static inline const float kWalkMotionAngleStart = 5.0f;
-	// 最後の角度[度]
-	static inline const float kWalkMotionAngleEnd = 35.0f;
-	// アニメーションの周期となる時間[秒]
-	static inline const float kWalkMotionTime = 1.0f;
-
-	// 経過時間
-	float walkTimer_ = 0.0f;
-
-	// キャラクターの当たり判定サイズ
-	static inline const float kWidth = 0.8f;
-	static inline const float kHeight = 0.8f;
-
-	// デスフラグ
+	const TopDownMap* map_ = nullptr;
+	KamataEngine::Vector3 previousPosition_{};
+	// 最初の被弾からの経過秒数。
+	float deathElapsedSeconds_ = 0.0f;
+	// 転倒演出中と、削除可能になった状態を区別する。
+	bool isDying_ = false;
 	bool isDead_ = false;
-
-	// デス演出のタイマー
-	float deathTimer_ = 0.0f;
-	// デス演出にかかる時間
-	static inline const float kDeathAnimationTime = 1.0f;
-
-	// 衝突判定無効フラグ
-	bool isCollisionDisabled_ = false;
-
-	// ゲームシーンのポインタを保存する変数を追加
-	GameScene* gameScene_ = nullptr;
+	KamataEngine::Vector3 deathPushDirection_{};
+	float deathPushSpeed_ = 0.0f;
+	Health health_;
+	float lastDamage_ = 0.0f;
+	uint64_t id_ = 0; // 再配置でアドレスが再利用されても、斧の命中済み判定と混同しない識別子。
+	static inline uint64_t nextId_ = 0;
 };
