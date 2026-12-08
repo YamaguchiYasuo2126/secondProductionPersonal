@@ -22,6 +22,10 @@ enum class SoundEffect : uint32_t
 	kSwitch,
 	kFountain,
 	kStageSelect,
+	kBowQuick,
+	kBowTwist,
+	kBowFinisher,
+	kBowCharged,
 	kCount,
 };
 
@@ -31,6 +35,7 @@ enum class SoundEffect : uint32_t
 class SoundManager
 {
 public:
+	// シーンをまたいで共有する単一インスタンス。エンジン初期化後に利用する。
 	static SoundManager* GetInstance();
 
 	/// <summary>
@@ -41,6 +46,7 @@ public:
 	/// <summary>
 	/// 指定した効果音を一度だけ再生する
 	/// </summary>
+	// volume は音量倍率。Initialize 済みの効果音を重ねて再生できる。
 	void PlaySE(SoundEffect soundEffect, float volume = 0.75f);
 
 private:
@@ -49,6 +55,8 @@ private:
 	SoundManager(const SoundManager&) = delete;
 	SoundManager& operator=(const SoundManager&) = delete;
 
+	// SoundEffect の列挙値を添字にした音声ハンドル。データ自体はエンジンが管理する。
 	std::array<uint32_t, static_cast<size_t>(SoundEffect::kCount)> soundHandles_{};
+	// シーン遷移時などに同じ音声ファイルを再読み込みしないためのフラグ。
 	bool isInitialized_ = false;
 };

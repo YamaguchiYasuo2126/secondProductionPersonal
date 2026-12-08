@@ -21,6 +21,15 @@
       "y": 0
     },
     {
+      "data": [0,0,0,0,0, 0,0,3,0,0, 0,0,0,0,0, 0,0,0,0,0, 0,0,0,0,0],
+      "height": 5,
+      "name": "Enemies",
+      "type": "tilelayer",
+      "width": 5,
+      "x": 0,
+      "y": 0
+    },
+    {
       "name": "Spawns",
       "objects": [{"point": true, "class": "PlayerSpawn", "x": 112, "y": 48}],
       "type": "objectgroup"
@@ -28,6 +37,7 @@
   ],
   "orientation": "orthogonal",
   "tileheight": 32,
+  "tilesets": [{"firstgid": 3, "source": "../tilesets/topdown-enemies.tsj"}],
   "tilewidth": 32,
   "width": 5
 }

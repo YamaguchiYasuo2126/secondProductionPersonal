@@ -1,4 +1,5 @@
-cbuffer RushAimParameters : register(b0)
+// 旧RushAimの8個のルート定数を使い、見切り成功の演出を描く。
+cbuffer InsightParameters : register(b0)
 {
     float2 centerUv;
     float strength;
@@ -25,23 +26,24 @@ ScreenVertex VSMain(uint vertexId : SV_VertexID)
 float4 PSMain(ScreenVertex input) : SV_TARGET
 {
     float2 offset = input.uv - centerUv;
-    offset.x *= screenSize.x / screenSize.y;
+    offset.x *= screenSize.x / max(screenSize.y, 1.0);
     float distanceFromPlayer = length(offset);
 
-    // 中央は見やすく残し、周辺だけ冷たい色のビネットで包む。
-    float vignette = smoothstep(0.16, 0.95, distanceFromPlayer);
-    float angle = atan2(offset.y, offset.x);
-    float rays = pow(saturate(cos(angle * 20.0 + elapsedSeconds * 0.8)), 48.0);
-    rays *= smoothstep(0.20, 0.36, distanceFromPlayer);
-    rays *= 1.0 - smoothstep(0.90, 1.10, distanceFromPlayer);
+    // 中央のプレイヤーと敵の攻撃予告は見やすく残し、周辺の青緑を強く出す。
+    float vignette = smoothstep(0.20, 0.90, distanceFromPlayer);
+    float angle = distanceFromPlayer > 0.00001 ? atan2(offset.y, offset.x) : 0.0;
+    float rays = pow(saturate(cos(angle * 16.0 + elapsedSeconds * 0.12)), 32.0);
+    rays *= smoothstep(0.32, 0.65, distanceFromPlayer);
 
-    // 実時間で広がる薄い輪。ゲーム内時間が20%でも演出は止まらない。
-    float ringRadius = 0.18 + frac(elapsedSeconds * 0.65) * 0.70;
-    float ring = 1.0 - smoothstep(0.0, 0.028, abs(distanceFromPlayer - ringRadius));
-    ring *= 1.0 - smoothstep(0.83, 1.0, distanceFromPlayer);
+    // 太めの成功の輪を0.48秒かけて見せる。1回だけ広がり、点滅は行わない。
+    float ringRadius = 0.04 + saturate(elapsedSeconds / 0.42) * 0.78;
+    float ringWidth = max(3.0 / max(screenSize.y, 1.0), 0.007);
+    float ring = 1.0 - smoothstep(ringWidth, ringWidth * 3.0, abs(distanceFromPlayer - ringRadius));
+    ring *= 1.0 - smoothstep(0.20, 0.48, elapsedSeconds);
 
-    float accent = saturate(rays * 0.8 + ring * 0.7);
-    float3 color = lerp(float3(0.025, 0.075, 0.18), float3(0.22, 0.82, 1.0), accent);
-    float alpha = strength * saturate(0.07 + 0.36 * vignette + 0.21 * rays + 0.25 * ring);
+    float edgeGlow = smoothstep(0.45, 0.90, distanceFromPlayer) * 0.35;
+    float accent = saturate(rays * 0.70 + ring + edgeGlow);
+    float3 color = lerp(float3(0.015, 0.065, 0.085), float3(0.45, 1.0, 0.90), accent);
+    float alpha = strength * saturate(0.38 * vignette + 0.22 * rays + 0.55 * ring);
     return float4(color, alpha);
 }

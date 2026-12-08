@@ -1,66 +1,36 @@
 #pragma once
-#include "KamataEngine.h"
-#include <vector>
-#include "Player.h"
-#include "CameraController.h"
+
 #include "Fade.h"
+#include "KamataEngine.h"
 
-/// <summary>
-/// タイトルシーン
-/// </summary>
-class TitleScene
-{
+#include <memory>
+
+// 色付きの仮背景とロゴだけを表示し、開始入力とフェードを管理するタイトル画面。
+class TitleScene {
 public:
-	// プレイヤー
-	Player* player_ = nullptr;
-
-	// カメラコントローラ
-	CameraController* cameraController_ = nullptr;
-
-	// フェード
-	Fade* fade_ = nullptr;
-
-	TitleScene();
-
+	// このシーンが生成した背景とロゴを解放する。
 	~TitleScene();
-
-public:
+	// white1x1の色付き背景・ロゴ・フェードを生成する。
 	void Initialize();
-
+	// フェードの進行と決定入力を更新する。
 	void Update();
-
+	// 2D背景・ロゴ・フェードの順に描く。
 	void Draw();
-
-	// 終了フラグのgetter
+	// main が GameScene へ切り替えるための、フェードアウト完了通知。
 	bool IsFinished() const { return finished_; }
 
 private:
-	
-	// シーンのフェーズ
-	enum class Phase
-	{
-		kFadeIn,  // フェードイン
-		kMain,	  // メイン部
-		kFadeOut, // フェードアウト
-	};
+	// フェードイン完了後だけ開始入力を受け付け、フェードアウト終了で遷移する。
+	enum class Phase { kFadeIn, kMain, kFadeOut };
+	// フェードの所要秒数。
+	static constexpr float kFadeDuration = 2.0f;
 
-	// 現在のフェーズ
+	// 現在の表示段階と、遷移可能になったことを表すフラグ。
 	Phase phase_ = Phase::kFadeIn;
-
-	// 終了フラグ
 	bool finished_ = false;
-
-	// フェードにかける時間
-	static inline const float kFadeDuration = 2.0f;
-
-	// 3Dモデルデータ
-	// プレイヤーの3Dモデルデータ
-	KamataEngine::Model* modelPlayer_ = nullptr;
-
-	// 背景透過のタイトルロゴ
+	// シーン所有の全画面の単色背景と、中央のタイトルロゴ。
+	KamataEngine::Sprite* backgroundSprite_ = nullptr;
 	KamataEngine::Sprite* titleLogoSprite_ = nullptr;
-
-	// タイトルを浮遊させるためのタイマー変数
-	float titleFloatingTimer_ = 0.0f;
-
+	// 画面全体を覆うフェード。
+	std::unique_ptr<Fade> fade_;
 };

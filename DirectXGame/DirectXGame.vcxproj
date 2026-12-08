@@ -163,6 +163,51 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="Arrow.cpp" />
+    <ClCompile Include="Bow.cpp" />
+    <ClCompile Include="Axe.cpp" />
+    <ClCompile Include="AxeShockwave.cpp" />
+    <ClCompile Include="WeaponController.cpp" />
+    <ClCompile Include="GamePadInput.cpp" />
+    <ClCompile Include="WeaponRingMenu.cpp" />
+    <ClCompile Include="BowShotEffect.cpp" />
+    <ClCompile Include="BaseEffect.cpp" />
+    <ClCompile Include="BaseEnemy.cpp" />
+    <ClCompile Include="BaseGimmick.cpp" />
+    <ClCompile Include="CameraController.cpp" />
+    <ClCompile Include="CheckpointGate.cpp">
+      <ExcludedFromBuild>true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="CheckpointTrigger.cpp">
+      <ExcludedFromBuild>true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="ClearScene.cpp" />
+    <ClCompile Include="DeathParticles.cpp" />
+    <ClCompile Include="EasingUtility.cpp" />
+    <ClCompile Include="Fade.cpp" />
+    <ClCompile Include="FlyingEnemy.cpp">
+      <ExcludedFromBuild>true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="GuardEffect.cpp" />
+    <ClCompile Include="HitEffect.cpp" />
+    <ClCompile Include="MapChipField.cpp" />
+    <ClCompile Include="RushAimScreenEffect.cpp" />
+    <ClCompile Include="ShieldEnemy.cpp">
+      <ExcludedFromBuild>true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="Skydome.cpp" />
+    <ClCompile Include="SoundManager.cpp" />
+    <ClCompile Include="StageGimmick.cpp">
+      <ExcludedFromBuild>true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="StageManager.cpp" />
+    <ClCompile Include="TiledRoom.cpp" />
+    <ClCompile Include="TitleScene.cpp" />
+    <ClCompile Include="TriangleTraceGimmick.cpp">
+      <ExcludedFromBuild>true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="WalkEnemy.cpp" />
+    <ClCompile Include="WorldMatrix.cpp" />
     <ClCompile Include="GameScene.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="MyMathUtility.cpp" />
@@ -271,15 +316,64 @@
   <ItemGroup>
     <None Include="Resources\shaders\Sprite.hlsli" />
     <None Include="Resources\maps\topdown_room.txt" />
+    <None Include="Resources\combat-settings.json" />
     <None Include="Resources\maps\rooms\topdown_room.tmj" />
     <None Include="Resources\maps\tilesets\topdown.tsj" />
     <None Include="Resources\maps\tilesets\topdown-tiles.png" />
+    <None Include="Resources\maps\tilesets\topdown-enemies.tsj" />
+    <None Include="Resources\maps\tilesets\walk-enemy.png" />
+    <None Include="Resources\SE\bowQuick.wav" />
+    <None Include="Resources\SE\bowTwist.wav" />
+    <None Include="Resources\SE\bowFinisher.wav" />
+    <None Include="Resources\SE\bowCharged.wav" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Arrow.h" />
+    <ClInclude Include="Bow.h" />
+    <ClInclude Include="Axe.h" />
+    <ClInclude Include="AxeShockwave.h" />
+    <ClInclude Include="AxeShockwaveState.h" />
+    <ClInclude Include="WeaponController.h" />
+    <ClInclude Include="WeaponRingMenu.h" />
+    <ClInclude Include="WeaponRingInput.h" />
+    <ClInclude Include="MeleeCollision.h" />
+    <ClInclude Include="BowShotEffect.h" />
+    <ClInclude Include="Health.h" />
+    <ClInclude Include="AABB.h" />
+    <ClInclude Include="BaseEffect.h" />
+    <ClInclude Include="BaseEnemy.h" />
+    <ClInclude Include="BaseGimmick.h" />
+    <ClInclude Include="CameraController.h" />
+    <ClInclude Include="CheckpointGate.h" />
+    <ClInclude Include="CheckpointTrigger.h" />
+    <ClInclude Include="ClearScene.h" />
+    <ClInclude Include="DeathParticles.h" />
+    <ClInclude Include="EasingUtility.h" />
+    <ClInclude Include="Fade.h" />
+    <ClInclude Include="FlyingEnemy.h" />
+    <ClInclude Include="GamePadInput.h" />
+    <ClInclude Include="GuardEffect.h" />
+    <ClInclude Include="HitEffect.h" />
+    <ClInclude Include="MapChipField.h" />
+    <ClInclude Include="OBB.h" />
+    <ClInclude Include="RushAimScreenEffect.h" />
+    <ClInclude Include="ShieldEnemy.h" />
+    <ClInclude Include="Skydome.h" />
+    <ClInclude Include="SoundManager.h" />
+    <ClInclude Include="StageGimmick.h" />
+    <ClInclude Include="StageManager.h" />
+    <ClInclude Include="SwitchLinkState.h" />
+    <ClInclude Include="TiledRoom.h" />
+    <ClInclude Include="TitleScene.h" />
+    <ClInclude Include="TriangleTraceGimmick.h" />
+    <ClInclude Include="WalkEnemy.h" />
+    <ClInclude Include="WorldMatrix.h" />
+    <ClInclude Include="WorldProgress.h" />
     <ClInclude Include="GameScene.h" />
     <ClInclude Include="GameTime.h" />
     <ClInclude Include="MyMathUtility.h" />
     <ClInclude Include="Player.h" />
+    <ClInclude Include="ProjectileCollision.h" />
     <ClInclude Include="TopDownMap.h" />
     <ClInclude Include="ThirdParty\nlohmann\json.hpp" />
   </ItemGroup>
@@ -294,4 +388,85 @@
     <Error Condition="!Exists('%(ShaderCompilerRuntime.Identity)')" Text="DirectX Shader Compiler runtime DLL is missing: %(ShaderCompilerRuntime.Identity)" />
     <Copy SourceFiles="@(ShaderCompilerRuntime)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
   </Target>
+  <ItemGroup>
+    <None Include="Resources\UI\weapon-ring-labels.png" />
+    <None Include="Tools\GenerateWeaponRingLabels.ps1" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="EnemyManager.cpp" />
+    <ClInclude Include="EnemyManager.h" />
+    <ClCompile Include="PhaseController.cpp" />
+    <ClInclude Include="PhaseController.h" />
+    <None Include="Resources\UI\phase-hud.png" />
+    <None Include="Tools\GeneratePhaseHud.ps1" />
+    <None Include="Tests\PhaseControllerTests.cpp" />
+    <None Include="Tests\run_phase_tests.bat" />
+    <None Include="Tests\PhaseFlowSmoke.cpp" />
+    <None Include="Tests\run_phase_flow_smoke.bat" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="BossEnemy.cpp" />
+    <ClInclude Include="BossEnemy.h" />
+    <ClCompile Include="RunProgress.cpp" />
+    <ClInclude Include="RunProgress.h" />
+    <ClCompile Include="UpgradeMenu.cpp" />
+    <ClInclude Include="UpgradeMenu.h" />
+    <ClInclude Include="BossBehavior.h" />
+    <ClInclude Include="WeaponModifiers.h" />
+    <ClInclude Include="PlayerVitality.h" />
+    <ClInclude Include="UpgradeMenuInput.h" />
+    <None Include="Resources\UI\upgrade-menu.png" />
+    <None Include="Tools\GenerateUpgradeMenu.ps1" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Tests\BossProgressionTests.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\bow\bow.obj" />
+    <None Include="Resources\bow\bow.mtl" />
+    <None Include="Resources\bow\bow.png" />
+    <None Include="Resources\arrow\arrow.obj" />
+    <None Include="Resources\arrow\arrow.mtl" />
+    <None Include="Resources\arrow\arrow.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="WalkEnemyAttack.h" />
+    <None Include="Tests\WalkEnemyAttackTests.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="RangedEnemy.cpp" />
+    <ClInclude Include="RangedEnemy.h" />
+    <ClCompile Include="EnemyProjectile.cpp" />
+    <ClInclude Include="EnemyProjectile.h" />
+    <ClInclude Include="RangedEnemyAttack.h" />
+    <ClInclude Include="EnemyShot.h" />
+    <None Include="Tests\RangedEnemyAttackTests.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="CircleArea.cpp" />
+    <ClCompile Include="CircleGeometry.cpp" />
+    <ClInclude Include="CircleAssets.h" />
+    <ClInclude Include="CircleArea.h" />
+    <ClInclude Include="CircleGeometry.h" />
+    <None Include="Tests\CircleGeometryTests.cpp" />
+    <None Include="Tests\run_circle_tests.bat" />
+    <None Include="Resources\circle\circle.obj" />
+    <None Include="Resources\circle\circle.mtl" />
+    <None Include="Resources\circle\circle.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="AxeSlash.cpp" />
+    <ClInclude Include="AxeSlash.h" />
+    <ClInclude Include="DodgeInsight.h" />
+    <None Include="Tests\UpgradeCombatSmoke.cpp" />
+    <None Include="Tests\run_upgrade_combat_smoke.bat" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Tests\UpgradeBehaviorTests.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\axe\axe.obj" />
+    <None Include="Resources\axe\axe.mtl" />
+    <None Include="Resources\axe\axe.png" />
+  </ItemGroup>
 </Project>

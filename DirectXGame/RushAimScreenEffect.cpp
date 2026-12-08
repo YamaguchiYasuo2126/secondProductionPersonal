@@ -2,6 +2,7 @@
 
 #include "base/DirectXCommon.h"
 #include <algorithm>
+#include <cmath>
 #include <d3dcompiler.h>
 
 #pragma comment(lib, "d3dcompiler.lib")
@@ -26,7 +27,7 @@ bool CompileShader(const char* entryPoint, const char* target, ComPtr<ID3DBlob>&
 	ComPtr<ID3DBlob> errors;
 	const HRESULT hr = D3DCompileFromFile(
 		L"Resources/shaders/RushAimScreen.hlsl", nullptr, D3D_COMPILE_STANDARD_FILE_INCLUDE,
-		entryPoint, target, 0, 0, result.GetAddressOf(), errors.GetAddressOf());
+		entryPoint, target, D3DCOMPILE_ENABLE_STRICTNESS | D3DCOMPILE_WARNINGS_ARE_ERRORS, 0, result.GetAddressOf(), errors.GetAddressOf());
 	if (FAILED(hr) && errors)
 	{
 		OutputDebugStringA(static_cast<const char*>(errors->GetBufferPointer()));
@@ -37,6 +38,7 @@ bool CompileShader(const char* entryPoint, const char* target, ComPtr<ID3DBlob>&
 
 bool RushAimScreenEffect::Initialize()
 {
+	Reset();
 	ID3D12Device* device = DirectXCommon::GetInstance()->GetDevice();
 	ComPtr<ID3DBlob> vertexShader;
 	ComPtr<ID3DBlob> pixelShader;
@@ -99,10 +101,40 @@ bool RushAimScreenEffect::Initialize()
 		IID_PPV_ARGS(pipelineState_.GetAddressOf()));
 	if (FAILED(pipelineResult))
 	{
-		OutputDebugStringA("Rush aim screen pipeline creation failed.\n");
+		OutputDebugStringA("Insight screen pipeline creation failed.\n");
 		return false;
 	}
 	return true;
+}
+
+void RushAimScreenEffect::Reset()
+{
+	strength_ = elapsedSeconds_ = 0.0f;
+	wasActive_ = false;
+	centerUv_ = {0.5f, 0.5f};
+}
+
+void RushAimScreenEffect::Update(bool insightActive, float unscaledSeconds, const Vector2& centerUv)
+{
+	const float seconds = std::isfinite(unscaledSeconds) ? (std::max)(0.0f, unscaledSeconds) : 0.0f;
+	if (insightActive && !wasActive_)
+	{
+		elapsedSeconds_ = 0.0f; // 新しい成功ごとに波を1回だけ発生させる。
+		strength_ = 0.0f;
+	}
+	wasActive_ = insightActive;
+	strength_ = std::clamp(strength_ + (insightActive ? seconds / kFadeInSeconds : -seconds / kFadeOutSeconds), 0.0f, 1.0f);
+	if (IsVisible()) { elapsedSeconds_ += seconds; }
+	else { elapsedSeconds_ = 0.0f; }
+	centerUv_ = {std::isfinite(centerUv.x) ? std::clamp(centerUv.x, 0.0f, 1.0f) : 0.5f,
+		std::isfinite(centerUv.y) ? std::clamp(centerUv.y, 0.0f, 1.0f) : 0.5f};
+}
+
+void RushAimScreenEffect::Draw() const
+{
+	// 立ち上がり・終了を滑らかにし、スロー終了後は短い余韻だけ残す。
+	const float smoothStrength = strength_ * strength_ * (3.0f - 2.0f * strength_);
+	Draw(smoothStrength, elapsedSeconds_, centerUv_);
 }
 
 void RushAimScreenEffect::Draw(float strength, float elapsedSeconds, const Vector2& centerUv) const

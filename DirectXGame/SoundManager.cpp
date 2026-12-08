@@ -28,6 +28,11 @@ void SoundManager::Initialize()
 	soundHandles_[static_cast<size_t>(SoundEffect::kSwitch)] = audio->LoadWave("SE/switch.wav");
 	soundHandles_[static_cast<size_t>(SoundEffect::kFountain)] = audio->LoadWave("SE/fountain.wav");
 	soundHandles_[static_cast<size_t>(SoundEffect::kStageSelect)] = audio->LoadWave("SE/stageSelect.wav");
+	// 仮の弓音。段ごとの長さ・音程を変え、発射のリズムを区別する。
+	soundHandles_[static_cast<size_t>(SoundEffect::kBowQuick)] = audio->LoadWave("SE/bowQuick.wav");
+	soundHandles_[static_cast<size_t>(SoundEffect::kBowTwist)] = audio->LoadWave("SE/bowTwist.wav");
+	soundHandles_[static_cast<size_t>(SoundEffect::kBowFinisher)] = audio->LoadWave("SE/bowFinisher.wav");
+	soundHandles_[static_cast<size_t>(SoundEffect::kBowCharged)] = audio->LoadWave("SE/bowCharged.wav");
 
 	isInitialized_ = true;
 }
